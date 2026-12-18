@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l7 3v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3z' fill='%230d141d' stroke='%232dd4bf' stroke-width='1.6'/%3E%3Cpath d='M8.5 12.2l2.3 2.3 4.7-4.8' stroke='%232dd4bf' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>Mandate Firewall</title>
+<style>
+  :root {
+    --bg: #070b10;
+    --panel: #0d141d;
+    --panel-2: #111a25;
+    --line: #1e2b3a;
+    --text: #e6edf3;
+    --muted: #8b9bb0;
+    --teal: #2dd4bf;
+    --green: #34d399;
+    --red: #fb7185;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 400px at 15% -10%, rgba(45, 212, 191, .12), transparent 60%),
+      radial-gradient(700px 350px at 95% 0%, rgba(96, 165, 250, .08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 34px 22px 60px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: linear-gradient(145deg, #123c3a, #0b1b22);
+    border: 1px solid #1d4b48; display: grid; place-items: center;
+    box-shadow: 0 0 30px rgba(45, 212, 191, .18);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+  .tag { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .status {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    background: rgba(13, 20, 29, .7); padding: 7px 11px; border-radius: 999px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .lede { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 780px; margin: 18px 0 26px; }
+  .lede b { color: var(--text); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .grid > * { min-width: 0; }
+  .panel { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; }
+  .panel h2 { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; padding: 15px 16px 11px; }
+  .scenarios { display: flex; flex-direction: column; gap: 4px; padding: 0 8px 10px; }
+  .scenario {
+    text-align: left; background: transparent; border: 1px solid transparent; color: var(--text);
+    padding: 10px 11px; border-radius: 9px; cursor: pointer; font: inherit;
+    transition: background .12s, border-color .12s;
+  }
+  .scenario:hover { background: rgba(45, 212, 191, .06); border-color: rgba(45, 212, 191, .18); }
+  .scenario.active { background: rgba(45, 212, 191, .1); border-color: rgba(45, 212, 191, .35); }
+  .s-name { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--teal); }
+  .s-desc { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+  .decision { padding: 18px; min-height: 420px; }
+  .headline { display: flex; align-items: flex-start; gap: 14px; }
+  .badge {
+    font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    padding: 9px 13px; border-radius: 9px; border: 1px solid; white-space: nowrap;
+  }
+  .badge.allow { color: var(--green); border-color: rgba(52, 211, 153, .45); background: rgba(52, 211, 153, .1); }
+  .badge.deny { color: var(--red); border-color: rgba(251, 113, 133, .45); background: rgba(251, 113, 133, .1); }
+  .badge.idle { color: var(--muted); border-color: var(--line); background: transparent; }
+  .headline h3 { margin: 0 0 4px; font-size: 15px; }
+  .headline p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 4px; font-size: 11.5px; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 500; font-family: ui-monospace, monospace; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+  .chip {
+    font-family: ui-monospace, monospace; font-size: 11px; color: var(--amber);
+    border: 1px solid rgba(251, 191, 36, .28); background: rgba(251, 191, 36, .07);
+    padding: 4px 7px; border-radius: 6px;
+  }
+  .reasons { margin: 10px 0 0; padding: 0; list-style: none; }
+  .reasons li { font-size: 12.5px; color: var(--muted); padding: 6px 0 6px 14px; border-left: 1px solid var(--line); margin-left: 2px; }
+  .section-title { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); padding: 7px 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+  td { border-bottom: 1px solid rgba(30, 43, 58, .55); padding: 8px; vertical-align: top; }
+  td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .muted { color: var(--muted); }
+  .ok { color: var(--green); }
+  .no { color: var(--red); }
+  .steps { display: flex; flex-direction: column; gap: 5px; }
+  .step { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(7, 11, 16, .35); }
+  .step .idx { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; }
+  details { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: rgba(7, 11, 16, .3); }
+  summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+  pre { margin: 10px 0 0; font-size: 11px; line-height: 1.5; overflow-x: auto; color: #b9c7d6; }
+  .audit { margin-top: 18px; padding: 4px 8px 8px; }
+  .audit h2 { padding-left: 8px; }
+  .empty { color: var(--muted); font-size: 12.5px; padding: 18px 8px; }
+  .err { color: var(--red); font-size: 12.5px; padding: 10px 0; }
+  footer { color: var(--muted); font-size: 11.5px; margin-top: 22px; line-height: 1.6; }
+  footer code { color: var(--teal); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .status { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3l7 3v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3z" stroke="#2dd4bf" stroke-width="1.6"/>
+        <path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Mandate Firewall</h1>
+      <div class="tag">Pre-signature authorization for AI-agent payments</div>
+    </div>
+    <div class="status"><span class="dot"></span> engine online</div>
+  </header>
+
+  <p class="lede">
+    Every payment below has a valid signature. The firewall asks a different question:
+    <b>if this object is used to the fullest extent it allows, can the money leave the mandate?</b>
+    Run a scenario to see the closure, the decision, and the signed receipt.
+  </p>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Scenarios</h2>
+      <div class="scenarios" id="scenarios"></div>
+    </section>
+
+    <section class="panel decision" id="decision">
+      <div class="headline">
+        <span class="badge idle" id="badge">READY</span>
+        <div>
+          <h3 id="title">Pick a scenario</h3>
+          <p id="desc">The engine will verify the mandate, compute the closure, and decide.</p>
+        </div>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="chips" id="chips"></div>
+      <ul class="reasons" id="reasons"></ul>
+      <div id="effects-wrap"></div>
+      <div id="steps-wrap"></div>
+      <div id="receipt-wrap"></div>
+    </section>
+  </div>
+
+  <section class="panel audit">
+    <h2>Audit log</h2>
+    <div id="audit"><div class="empty">No decisions yet.</div></div>
+  </section>
+
+  <footer>
+    Every decision is signed by the firewall key. Verify a receipt with
+    <code>mandate-firewall verify-receipt receipt.json --public-key firewall.pub.json</code>.
+    The signature proves this gate made this call; it does not prove settlement.
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function shortId(value) {
+  if (!value) return "-";
+  const text = String(value);
+  return text.length > 26 ? text.slice(0, 14) + "..." + text.slice(-8) : text;
+}
+
+function fmtUnits(raw) {
+  const value = BigInt(raw);
+  if (value >= (1n << 255n)) return "unlimited";
+  const whole = value / 1000000n;
+  const frac = (value % 1000000n).toString().padStart(6, "0").slice(0, 2);
+  return whole.toLocaleString() + "." + frac;
+}
+
+function fmtTime(value) {
+  if (!value) return "no bound";
+  return String(value).replace("T", " ").replace("Z", " UTC").replace("+00:00", " UTC");
+}
+
+async function loadScenarios() {
+  const res = await fetch("/v1/scenarios");
+  if (!res.ok) return;
+  const items = await res.json();
+  $("scenarios").innerHTML = items.map((item) => `
+    <button class="scenario" data-name="${esc(item.name)}">
+      <span class="s-name">${esc(item.name)}</span>
+      <span class="s-desc">${esc(item.description)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".scenario").forEach((button) => {
+    button.addEventListener("click", () => runScenario(button.dataset.name, button));
+  });
+}
+
+async function runScenario(name, button) {
+  document.querySelectorAll(".scenario").forEach((b) => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  $("badge").className = "badge idle";
+  $("badge").textContent = "CHECKING";
+  try {
+    const res = await fetch("/v1/scenarios/" + encodeURIComponent(name), { method: "POST" });
+    if (!res.ok) throw new Error("scenario failed: " + res.status);
+    render(await res.json());
+    loadAudit();
+  } catch (err) {
+    $("badge").className = "badge deny";
+    $("badge").textContent = "ERROR";
+    $("reasons").innerHTML = `<li class="err">${esc(err.message)}</li>`;
+  }
+}
+
+function render(data) {
+  $("badge").className = "badge " + (data.allow ? "allow" : "deny");
+  $("badge").textContent = data.allow ? "ALLOW" : "DENY";
+  $("title").textContent = data.name;
+  $("desc").textContent = data.description;
+
+  $("meta").innerHTML = `
+    <span>mandate <b>${esc(shortId(data.receipt ? data.receipt.mandateId : "-"))}</b></span>
+    <span>session <b>${esc(data.steps[0]?.sessionId || "-")}</b></span>
+    <span>spent <b>${esc(fmtUnits(data.steps.at(-1)?.spent || "0"))} USDC</b></span>
+    <span>uses <b>${esc(data.steps.at(-1)?.uses ?? 0)}</b></span>`;
+
+  $("chips").innerHTML = (data.codes || []).map((code) => `<span class="chip">${esc(code)}</span>`).join("");
+  $("reasons").innerHTML = (data.reasons || []).map((reason) => `<li>${esc(reason)}</li>`).join("");
+
+  const effects = data.effects || [];
+  $("effects-wrap").innerHTML = effects.length ? `
+    <div class="section-title">Closure</div>
+    <div class="scroll"><table>
+      <thead><tr><th>effect</th><th>kind</th><th>destination</th><th>amount</th><th>valid until</th><th>reusable</th></tr></thead>
+      <tbody>${effects.map((e) => `
+        <tr>
+          <td class="mono">${esc(e.label)}</td>
+          <td>${esc(e.kind)}</td>
+          <td class="mono">${esc(e.destination)}</td>
+          <td class="mono">${esc(fmtUnits(e.amount))}</td>
+          <td class="muted">${esc(fmtTime(e.endsAt))}</td>
+          <td class="${e.reusable ? "no" : "ok"}">${e.reusable ? "yes" : "no"}</td>
+        </tr>`).join("")}</tbody>
+    </table></div>` : "";
+
+  const steps = data.steps || [];
+  $("steps-wrap").innerHTML = steps.length > 1 ? `
+    <div class="section-title">Steps</div>
+    <div class="steps">${steps.map((step, index) => `
+      <div class="step">
+        <span class="idx">${String(index + 1).padStart(2, "0")}</span>
+        <span class="${step.allow ? "ok" : "no"}">${step.allow ? "ALLOW" : "DENY"}</span>
+        <span class="mono">${esc(step.action)}</span>
+        <span class="muted">${esc((step.codes || []).join(", ") || "no codes")}</span>
+      </div>`).join("")}</div>` : "";
+
+  const receipt = data.receipt;
+  $("receipt-wrap").innerHTML = receipt ? `
+    <div class="section-title">Receipt</div>
+    <div class="meta">
+      <span>id <b>${esc(receipt.receiptId)}</b></span>
+      <span>key <b>${esc(receipt.signature.keyId)}</b></span>
+      <span>issued <b>${esc(fmtTime(receipt.issuedAt))}</b></span>
+    </div>
+    <details>
+      <summary>payment hash and full receipt</summary>
+      <pre>${esc(JSON.stringify(receipt, null, 2))}</pre>
+    </details>` : "";
+}
+
+async function loadAudit() {
+  const res = await fetch("/v1/audit?limit=30");
+  if (!res.ok) return;
+  const rows = await res.json();
+  if (!rows.length) {
+    $("audit").innerHTML = '<div class="empty">No decisions yet.</div>';
+    return;
+  }
+  $("audit").innerHTML = `
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>time</th><th>session</th><th>decision</th><th>codes</th><th>receipt</th></tr></thead>
+      <tbody>${rows.map((row) => `
+        <tr>
+          <td class="mono muted">${row.sequence}</td>
+          <td class="muted">${esc(fmtTime(row.at))}</td>
+          <td class="mono">${esc(row.sessionId)}</td>
+          <td class="${row.decision === "allow" ? "ok" : "no"}">${esc(row.decision)}</td>
+          <td class="mono muted">${esc((row.codes || []).join(", ") || "-")}</td>
+          <td class="mono muted">${esc(shortId(row.receiptId))}</td>
+        </tr>`).join("")}</tbody>
+    </table></div>`;
+}
+
+loadScenarios().then(() => {
+  const requested = new URLSearchParams(location.search).get("scenario");
+  const first = requested
+    ? document.querySelector(`.scenario[data-name="${CSS.escape(requested)}"]`)
+    : document.querySelector(".scenario");
+  if (first) runScenario(first.dataset.name, first);
+});
+loadAudit();
+</script>
+</body>
+</html>
