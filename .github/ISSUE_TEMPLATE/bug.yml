@@ -1,0 +1,41 @@
+name: Bug report
+description: The firewall allowed something it should have denied, or the reverse.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. See SECURITY.md.
+  - type: textarea
+    id: mandate
+    attributes:
+      label: Mandate
+      description: The signed mandate and issuer public key, or a minimal equivalent.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: payment
+    attributes:
+      label: Payment object
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected decision and codes
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual decision
+      description: Include the receipt if there is one.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.1.0"

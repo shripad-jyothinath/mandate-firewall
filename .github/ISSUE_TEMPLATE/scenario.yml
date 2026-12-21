@@ -1,0 +1,32 @@
+name: Attack scenario
+description: Propose a payment that a signature check would accept but the firewall should stop.
+labels: ["enhancement", "security"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Scenario name
+      placeholder: "e.g. eip2612-expired-permit"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Mandate and object
+      description: What is signed, what is claimed, and what is actually authorized.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Why a signature check misses it
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected codes
+      placeholder: "authority.destination, authority.window.end"
+    validations:
+      required: true
