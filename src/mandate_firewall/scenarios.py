@@ -298,8 +298,9 @@ def forged_child(state: FirewallState) -> dict:
 def run_scenario(state: FirewallState, name: str) -> dict:
     if name not in SCENARIOS:
         raise KeyError(name)
-    state.reset()
-    return SCENARIOS[name].run(state)
+    with state.lock:
+        state.reset()
+        return SCENARIOS[name].run(state)
 
 
 def run_all(state: FirewallState) -> list[dict]:
